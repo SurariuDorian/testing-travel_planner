@@ -1,0 +1,68 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "Playwright",
+      "version": "1.48.1"
+    },
+    "browser": {
+      "name": "chromium",
+      "version": "130.0.6723.31"
+    },
+    "pages": [
+      {
+        "startedDateTime": "2026-05-05T11:02:39.929Z",
+        "id": "page@7be7bd60ebbddcf4c0cfb01ec58e7e48",
+        "title": "Travel Planner",
+        "pageTimings": {
+          "onContentLoad": 66,
+          "onLoad": 73
+        }
+      }
+    ],
+    "entries": [
+      {
+        "startedDateTime": "2026-05-05T11:02:39.970Z",
+        "time": 3.738,
+        "request": {
+          "method": "GET",
+          "url": "file:///C:/Users/Mihai/openvpn_interview/index.html",
+          "httpVersion": "file",
+          "cookies": [],
+          "headers": [
+            { "name": "sec-ch-ua", "value": "\"Chromium\";v=\"130\", \"HeadlessChrome\";v=\"130\", \"Not?A_Brand\";v=\"99\"" },
+            { "name": "sec-ch-ua-mobile", "value": "?0" },
+            { "name": "sec-ch-ua-platform", "value": "\"Windows\"" }
+          ],
+          "queryString": [],
+          "headersSize": 191,
+          "bodySize": 0
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "httpVersion": "file",
+          "cookies": [],
+          "headers": [
+            { "name": "Content-Type", "value": "text/html" },
+            { "name": "Last-Modified", "value": "Tue, 05 May 2026 10:18:29 GMT" }
+          ],
+          "content": {
+            "size": 3751,
+            "mimeType": "text/html",
+            "compression": 90,
+            "text": "<!DOCTYPE html>\r\n<html lang=\"en\">\r\n<head>\r\n  <meta charset=\"UTF-8\" />\r\n  <title>Travel Planner</title>\r\n  <style>\r\n    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; }\r\n    .row { display: flex; gap: 12px; margin-bottom: 8px; }\r\n    .stop { border: 1px solid #ddd; padding: 8px; margin: 8px 0; }\r\n    .error { color: #b00020; font-size: 0.9rem; }\r\n    .sr-only { position: absolute; left: -9999px; }\r\n  </style>\r\n</head>\r\n<body>\r\n  <h1>Travel Planner</h1>\r\n\r\n  <div class=\"row\">\r\n    <label>Starting Point <input id=\"start\" type=\"text\" placeholder=\"Madrid\" /></label>\r\n    <label>Destination <input id=\"end\" type=\"text\" placeholder=\"Valencia\" /></label>\r\n  </div>\r\n\r\n  <div class=\"row\">\r\n    <label>Distance (km) <input id=\"distance\" type=\"number\" min=\"0\" step=\"0.1\" placeholder=\"350\" /></label>\r\n    <label>Vehicle\r\n      <select id=\"vehicle\">\r\n        <option value=\"car\">Car</option>\r\n        <option value=\"bus\">Bus</option>\r\n        <option value=\"bike\">Bike</option>\r\n      </select>\r\n    </label>\r\n  </div>\r\n\r\n  <button id=\"addStop\">Add Another Stop</button>\r\n  <div id=\"stops\"></div>\r\n\r\n  <button id=\"calc\">Calculate Cost</button>\r\n  <div id=\"result\" aria-live=\"polite\"></div>\r\n  <div id=\"errors\" class=\"error\" aria-live=\"assertive\"></div>\r\n\r\n  <script>\r\n    const rates = { car: 0.20, bus: 0.10, bike: 0.05 };\r\n    const stopsEl = document.getElementById('stops');\r\n    const errorsEl = document.getElementById('errors');\r\n    const resultEl = document.getElementById('result');\r\n\r\n    function addStopRow() {\r\n      const wrap = document.createElement('div');\r\n      wrap.className = 'stop';\r\n      wrap.innerHTML = `\r\n        <div class=\"row\">\r\n          <label>Stop Name <input type=\"text\" class=\"stopName\" placeholder=\"Cuenca\" /></label>\r\n          <label>Stop Distance (km) <input type=\"number\" class=\"stopDist\" min=\"0\" step=\"0.1\" placeholder=\"170\" /></label>\r\n          <button class=\"remove\">Remove</button>\r\n        </div>`;\r\n      wrap.querySelector('.remove').addEventListener('click', () => wrap.remove());\r\n      stopsEl.appendChild(wrap);\r\n    }\r\n\r\n    document.getElementById('addStop').addEventListener('click', addStopRow);\r\n\r\n    document.getElementById('calc').addEventListener('click', () => {\r\n      errorsEl.textContent = '';\r\n      resultEl.textContent = '';\r\n      const start = document.getElementById('start').value.trim();\r\n      const end = document.getElementById('end').value.trim();\r\n      const dist = parseFloat(document.getElementById('distance').value);\r\n      const vehicle = document.getElementById('vehicle').value;\r\n\r\n      const stopDists = [...document.querySelectorAll('.stopDist')].map(i => parseFloat(i.value));\r\n      const stopNames = [...document.querySelectorAll('.stopName')].map(i => i.value.trim());\r\n\r\n      // Simple validation\r\n      const issues = [];\r\n      if (!start) issues.push('Starting Point is required.');\r\n      if (!end) issues.push('Destination is required.');\r\n      if (isNaN(dist) || dist < 0) issues.push('Distance must be a non-negative number.');\r\n      stopDists.forEach((d, idx) => {\r\n        if (isNaN(d) || d < 0) issues.push(`Stop #${idx+1} distance must be non-negative.`);\r\n      });\r\n\r\n      if (issues.length) {\r\n        errorsEl.textContent = issues.join(' ');\r\n        return;\r\n      }\r\n\r\n      const totalKm = [dist, ...stopDists].reduce((a,b)=>a+b,0);\r\n      const cost = totalKm * rates[vehicle];\r\n      const stopsStr = stopNames.filter(Boolean).join(' ➜ ');\r\n\r\n      resultEl.textContent = `From ${start} to ${end}` +\r\n        (stopsStr ? ` via ${stopsStr}` : '') +\r\n        `: ${totalKm.toFixed(1)} km · ${vehicle} @ €${rates[vehicle].toFixed(2)}/km = €${cost.toFixed(2)}`;\r\n    });\r\n  </script>\r\n</body>\r\n</html>"
+          },
+          "headersSize": 90,
+          "bodySize": 3661,
+          "redirectURL": "",
+          "_transferSize": 3751
+        },
+        "cache": {},
+        "timings": { "dns": -1, "connect": -1, "ssl": -1, "send": 0, "wait": -1, "receive": 3.738 },
+        "pageref": "page@7be7bd60ebbddcf4c0cfb01ec58e7e48",
+        "_securityDetails": {}
+      }
+    ]
+  }
+}
